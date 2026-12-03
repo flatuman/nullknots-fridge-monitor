@@ -1,0 +1,62 @@
+# Build, sign and publish an official firmware image when a version tag is pushed.
+# Tag format: vMAJOR.MINOR.PATCH (example: v1.0.1).
+#
+# Required repository secrets (Settings -> Secrets and variables -> Actions):
+#   OTA_SIGNING_KEY          Ed25519 private key (PEM) from firmware/scripts/gen_ota_key.py
+#   FIRMWARE_UPLOAD_TOKEN    Same value as the Worker secret FIRMWARE_UPLOAD_TOKEN
+#   WORKER_BASE_URL          Your Worker origin, e.g. https://<your-worker>.workers.dev
+name: Firmware release
+
+on:
+  push:
+    tags:
+      - 'v*.*.*'
+
+jobs:
+  build-sign-upload:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    defaults:
+      run:
+        working-directory: firmware
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Parse tag
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          if [[ ! "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "Tag must be vMAJOR.MINOR.PATCH (got ${TAG})"
+            exit 1
+          fi
+          echo "FW_VERSION=${TAG#v}" >> "$GITHUB_ENV"
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install PlatformIO and cryptography
+        run: pip install platformio cryptography
+
+      # The real include/secrets.h is gitignored; the template is enough to compile.
+      - name: Use the template secrets for the build
+        run: cp include/secrets.h.template include/secrets.h
+
+      - name: Build firmware
+        run: pio run -e esp32dev
+
+      - name: Sign and upload to the Worker
+        env:
+          OTA_SIGNING_KEY: ${{ secrets.OTA_SIGNING_KEY }}
+          FIRMWARE_UPLOAD_TOKEN: ${{ secrets.FIRMWARE_UPLOAD_TOKEN }}
+          WORKER_BASE_URL: ${{ secrets.WORKER_BASE_URL }}
+        run: python3 scripts/sign_and_upload.py .pio/build/esp32dev/firmware.bin
+
+      - name: Attach binary to the GitHub release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: firmware/.pio/build/esp32dev/firmware.bin
+          generate_release_notes: true

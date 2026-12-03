@@ -1,0 +1,30 @@
+{
+  // Copy to wrangler.jsonc (gitignored) and fill in the placeholders.
+  // See docs/INSTALL.md.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "fridge-monitor",
+  // Optional when you are logged in to a single Cloudflare account.
+  // "account_id": "<YOUR_CLOUDFLARE_ACCOUNT_ID>",
+  "main": "src/worker/index.ts",
+  "compatibility_date": "2026-11-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "observability": { "enabled": true },
+  "assets": {
+    "directory": "./dist/client",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": true
+  },
+  "d1_databases": [
+    { "binding": "DB", "database_name": "fridge-monitor-db", "database_id": "<YOUR_D1_DATABASE_ID>", "migrations_dir": "migrations" }
+  ],
+  "r2_buckets": [{ "binding": "PHOTOS", "bucket_name": "fridge-monitor-photos" }],
+  "triggers": { "crons": ["* * * * *"] },
+  "vars": {
+    // Contact address for Web Push (VAPID). Use a mailbox you control.
+    "VAPID_SUBJECT": "mailto:you@example.com",
+    // 64 hex chars printed by firmware/scripts/gen_ota_key.py
+    "OTA_PUBLIC_KEY": "<YOUR_OTA_PUBLIC_KEY_HEX>"
+  }
+}

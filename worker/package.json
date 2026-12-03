@@ -1,0 +1,38 @@
+{
+  "name": "nullknots-fridge-worker",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "vite build",
+    "dev:web": "vite",
+    "dev": "vite build && wrangler dev --test-scheduled",
+    "typecheck": "tsc -p tsconfig.worker.json && tsc -p tsconfig.web.json && tsc -p tsconfig.node.json",
+    "test": "vitest run",
+    "fake-esp32": "tsx tools/fake-esp32.ts",
+    "deploy": "vite build && wrangler deploy",
+    "migrate:local": "wrangler d1 migrations apply fridge-monitor-db --local",
+    "migrate:remote": "wrangler d1 migrations apply fridge-monitor-db --remote"
+  },
+  "dependencies": {
+    "hono": "^4.13.21",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261124.2",
+    "@fontsource/montserrat": "^5.3.0",
+    "@preact/preset-vite": "^2.10.6",
+    "@types/node": "^26.6.7",
+    "preact": "^11.2.0",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "uplot": "^1.6.32",
+    "vite": "^8.3.8",
+    "vitest": "^5.1.1",
+    "wrangler": "^4.168.0"
+  },
+  "allowScripts": {
+    "esbuild@0.28.2": true,
+    "workerd@1.20261123.1": true
+  }
+}

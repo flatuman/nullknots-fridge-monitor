@@ -1,0 +1,15 @@
+# secrets and local config - never commit
+firmware/include/secrets.h
+worker/wrangler.jsonc
+*.env
+*.pem
+.dev.vars
+.dev.vars.*
+.secrets/
+# build output
+node_modules/
+dist/
+.wrangler/
+.pio/
+*.log
+deploy-out/
